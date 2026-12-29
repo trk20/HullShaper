@@ -26,7 +26,7 @@ End result is the general shape of the hull (or whatever else you're making) rea
 
 ## Installation
 
-Pending release on Steam Workshop.
+Subscribe to [Hull Shaper](https://steamcommunity.com/sharedfiles/filedetails/?id=3866094209) on the Steam Workshop, install it through the game's mod UI (**Content** > **Mods/Download**), and reload the game.
 
 To install the mod from source, see [Building From Source](#building-from-source).
 
