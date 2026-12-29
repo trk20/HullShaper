@@ -1,0 +1,30 @@
+namespace HullShaper.Mod;
+
+internal enum PanelCommand
+{
+    NewBody,
+    Import,
+    OpenModelsFolder,
+    StartImport,
+    CancelImport,
+    CancelPlacing,
+    RemoveBody,
+    ToggleBody,
+    Deform,
+    Scale,
+    Rotate,
+    Extrude,
+    Point,
+    Line,
+    Rectangle,
+    FlipFold,
+    MakeEdge,
+    Beams,
+    ShellThinner,
+    ShellThicker,
+    BeamsAcross,
+    BeamsUp,
+    BeamsForeAndAft,
+    PlaceBeams,
+    MakePrefab,
+}

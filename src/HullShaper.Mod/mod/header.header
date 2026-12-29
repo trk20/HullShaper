@@ -1,0 +1,9 @@
+{
+  "Authors": "trk20",
+  "Version": "00000000-0000-0000-0000-000000000001",
+  "ComponentId": {
+    "Guid": "39e5a252-97f9-45e5-95a0-deefc36a40c1",
+    "Name": "Hull Shaper"
+  },
+  "Description": "Deformation centric modelling of general hull shape."
+}

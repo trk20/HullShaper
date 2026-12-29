@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The game-side plugin. `dotnet build -t:Deploy` installs it into the mods folder. -->
+  <Import Project="../../Game.props" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>HullShaper.Mod</RootNamespace>
+    <ModDeployDir Condition="'$(ModDeployDir)' == ''">$(FtdUserData)/Mods/HullShaper</ModDeployDir>
+    <!-- The mod's version is in plugin.json -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/mod/plugin.json')), '"version": "([^"]+)"').Groups[1].Value)</Version>
+    <!-- Test control channel (Testing/), left out of Release builds -->
+    <HasTestControl Condition="'$(Configuration)' == 'Debug'">true</HasTestControl>
+    <DefineConstants Condition="'$(HasTestControl)' == 'true'">$(DefineConstants);HULLSHAPER_TEST_CONTROL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasTestControl)' != 'true'">
+    <Compile Remove="Testing\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HullShaper.Core\HullShaper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\LICENSE.md;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Ftd" HintPath="$(FtdManaged)Ftd.dll" Private="false" />
+    <Reference Include="Core" HintPath="$(FtdManaged)Core.dll" Private="false" />
+    <Reference Include="Common" HintPath="$(FtdManaged)Common.dll" Private="false" />
+    <Reference Include="DataManagement" HintPath="$(FtdManaged)DataManagement.dll" Private="false" />
+    <Reference Include="Modding" HintPath="$(FtdManaged)Modding.dll" Private="false" />
+    <Reference Include="PlayerProfiles" HintPath="$(FtdManaged)PlayerProfiles.dll" Private="false" />
+    <Reference Include="InControl" HintPath="$(FtdManaged)InControl.dll" Private="false" />
+    <Reference Include="Localisation" HintPath="$(FtdManaged)Localisation.dll" Private="false" />
+    <Reference Include="Ui" HintPath="$(FtdManaged)Ui.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(FtdManaged)UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(FtdManaged)UnityEngine.UIElementsModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(FtdManaged)UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(FtdManaged)UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(FtdManaged)UnityEngine.InputLegacyModule.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasTestControl)' == 'true'">
+    <Reference Include="Effects" HintPath="$(FtdManaged)Effects.dll" Private="false" />
+    <Reference Include="UnityEngine.ScreenCaptureModule" HintPath="$(FtdManaged)UnityEngine.ScreenCaptureModule.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameFound" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(FtdManaged)Ftd.dll')" Text="The game was not found at $(FtdDir). Set FtdDir to the game's install folder, in Game.user.props or with -p:FtdDir=..." />
+  </Target>
+
+  <Target Name="Deploy" DependsOnTargets="Build">
+    <ItemGroup>
+      <_ModFiles Include="$(OutputPath)HullShaper.Core.dll;$(OutputPath)HullShaper.Mod.dll;$(OutputPath)LICENSE.md;$(OutputPath)THIRD-PARTY-NOTICES.md" />
+      <_ModMetadata Include="mod\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_ModMetadata)" DestinationFiles="@(_ModMetadata->'$(ModDeployDir)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Deployed $(Configuration) build to $(ModDeployDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/HullShaper.Core.Tests/HullShaper.Core.Tests.csproj" />
+  </Folder>
+  <Project Path="src/HullShaper.Core/HullShaper.Core.csproj" />
+  <Project Path="src/HullShaper.Mod/HullShaper.Mod.csproj" />
+</Solution>

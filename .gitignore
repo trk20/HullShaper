@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+Game.user.props
+.vs/
+.vscode/
+tools/
+models/
