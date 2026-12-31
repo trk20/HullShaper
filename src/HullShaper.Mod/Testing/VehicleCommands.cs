@@ -34,6 +34,7 @@ internal sealed class VehicleCommands : ICommandSet
             return Reply.Ok();
         },
         ["save-screenshot", var path] => SaveScreenshot(path),
+        ["set-window-size", var width, var height] => SetWindowSize(Int(width), Int(height)),
         ["list-constructs"] => constructs => Reply.Ok(constructs.Select(Constructs.Describe)),
         ["spawn-blueprint", var path, var x, var y, var z] => _ => SpawnBlueprint(path, new Vector3(Float(x), Float(y), Float(z))),
         ["spawn-vehicle", var name, var x, var y, var z] => _ => SpawnVehicle(name, new Vector3(Float(x), Float(y), Float(z))),
@@ -50,6 +51,17 @@ internal sealed class VehicleCommands : ICommandSet
                 : Reply.Error("game failed to save " + path)),
         _ => null,
     };
+
+    /// <summary>Resize the game's window, and reply once it has the new size.</summary>
+    private static CommandStep SetWindowSize(int width, int height)
+    {
+        const float LongestResize = 5;
+        float start = Time.unscaledTime;
+        Screen.SetResolution(width, height, FullScreenMode.Windowed);
+        return _ => (Screen.width, Screen.height) == (width, height) ? Reply.Ok()
+            : Time.unscaledTime - start > LongestResize ? Reply.Error($"the window is still {Screen.width} x {Screen.height}")
+            : null;
+    }
 
     /// <summary>Capture the game view, and reply once the file has stopped growing, because the game writes it after this returns.</summary>
     private static CommandStep SaveScreenshot(string path)

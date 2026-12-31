@@ -14,6 +14,7 @@ internal sealed class BodyPanel : IDisposable
     // Below the game's compass strip, which runs along the top edge.
     private const float Top = 30;
     private const float BarGap = 4;
+    private const float WidestBar = 800;
     private const int ReferenceHeight = 1080, ReferenceWidth = 1920;
 
     private static readonly PanelCommand[] BodyTools =
@@ -29,6 +30,8 @@ internal sealed class BodyPanel : IDisposable
     private readonly CommandButtons _buttons;
     private readonly Tooltip _tooltip = new();
     private readonly VisualElement _root, _toolbar = new PanelBar(), _messageBox = new() { pickingMode = PickingMode.Ignore };
+    private readonly VisualElement _bars, _spaceRightOfBars = Spacer();
+    private readonly GameButtons _gameButtons = new();
     private readonly VisualElement _newBodyGroup, _importDivider = PanelElements.Divider();
     private readonly List<VisualElement> _bodyGroups = [];
     private readonly ImportBar _importBar;
@@ -72,12 +75,14 @@ internal sealed class BodyPanel : IDisposable
         _messageBox.style.backgroundColor = PanelTheme.Background;
         _messageBox.style.SetPadding(horizontal: 8, vertical: 3);
         _messageBox.style.SetRadius(4);
+        _messageBox.style.maxWidth = WidestBar;
         _message.style.color = PanelTheme.Message;
         _messageBox.Add(_message);
 
         // Later elements are drawn in front of earlier ones.
         _root.Add(Amounts.Sides);
-        _root.Add(Column(_toolbar, _importBar, BeamBar, _progressBar, _messageBox));
+        _bars = CentredRow(Spacer(), Column(_toolbar, _importBar, BeamBar, _progressBar, _messageBox), _spaceRightOfBars);
+        _root.Add(_bars);
         _root.Add(lists);
         _root.Add(_selectionBox);
         _root.Add(Amounts.Row);
@@ -92,6 +97,7 @@ internal sealed class BodyPanel : IDisposable
     public void Show(PanelModel model)
     {
         bool isImporting = model.Import is not null;
+        KeepBarsClearOfGameButtons();
         _toolbar.SetShown(true);
         _newBodyGroup.SetShown(!isImporting);
         _importDivider.SetShown(!isImporting);
@@ -144,6 +150,15 @@ internal sealed class BodyPanel : IDisposable
         UnityEngine.Object.Destroy(_settings);
     }
 
+    private void KeepBarsClearOfGameButtons()
+    {
+        float width = _root.PanelPosition(new Vector2(Screen.width, 0)).x;
+        Vector2 paintRow = _root.PanelPosition(_gameButtons.PaintRowBottomLeft());
+        bool wouldOverlapPaint = (width + WidestBar) / 2 > paintRow.x;
+        _bars.style.top = (wouldOverlapPaint ? Math.Max(Top, paintRow.y + BarGap) : Top) - BarGap;
+        _spaceRightOfBars.style.minWidth = width - _root.PanelPosition(new Vector2(_gameButtons.LeftOfRowsBelowPaint(), 0)).x + BarGap;
+    }
+
     private void AddBodyGroup(string caption, params VisualElement[] items)
     {
         VisualElement divider = PanelElements.Divider(), group = PanelElements.Group(caption, items);
@@ -155,9 +170,7 @@ internal sealed class BodyPanel : IDisposable
     private static VisualElement Column(params VisualElement[] bars)
     {
         var column = new VisualElement { pickingMode = PickingMode.Ignore };
-        column.style.position = Position.Absolute;
-        column.style.top = Top - BarGap;
-        column.style.left = column.style.right = 0;
+        column.style.flexShrink = 0;
         column.style.alignItems = Align.Center;
         foreach (VisualElement bar in bars)
         {
@@ -165,6 +178,27 @@ internal sealed class BodyPanel : IDisposable
             column.Add(bar);
         }
         return column;
+    }
+
+    private static VisualElement CentredRow(VisualElement left, VisualElement middle, VisualElement right)
+    {
+        var row = new VisualElement { pickingMode = PickingMode.Ignore };
+        row.style.position = Position.Absolute;
+        row.style.left = row.style.right = 0;
+        row.style.flexDirection = FlexDirection.Row;
+        row.Add(left);
+        row.Add(middle);
+        row.Add(right);
+        return row;
+    }
+
+    // Spacers of equal growth centre what is between them until one of them reaches its minimum width.
+    private static VisualElement Spacer()
+    {
+        var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
+        spacer.style.flexGrow = 1;
+        spacer.style.flexBasis = 0;
+        return spacer;
     }
 
     private VisualElement CreateRoot()
