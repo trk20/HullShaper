@@ -1,7 +1,7 @@
 {
   "name": "Hull Shaper",
-  "version": "0.0.1",
-  "gameversion": "4.4.4",
+  "version": "0.0.2",
+  "gameversion": "4.4.5",
   "filename": "HullShaper.Core.dll,HullShaper.Mod.dll",
   "depends": [],
   "conflicts": []
